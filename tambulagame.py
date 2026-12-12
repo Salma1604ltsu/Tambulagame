@@ -19,8 +19,8 @@ def start_game():
         names = []
         for i in range(num_players):
             name = input(f"Enter name for Player {i+1}: ").strip()
-            while not name:
-                name = input("Name can't be empty. Please enter a valid name: ").strip()
+            while not name or name.casefold() in {n.casefold() for n in names}:
+                name = input("Use a unique, nonempty name. Please enter a valid name: ").strip()
             names.append(name)
         return names
 
@@ -28,15 +28,10 @@ def start_game():
     def generate_player_tickets(num_players):
         return [sorted(random.sample(range(1, 91), 9)) for _ in range(num_players)]
 
-    def generate_called_numbers(num_players):
-        total_numbers = num_players * 10
-        return random.sample(range(1, 91), total_numbers)
-
-  
     num_players = player_number()
     player_names = get_player_names(num_players)
     tickets = generate_player_tickets(num_players)
-    called_numbers = generate_called_numbers(num_players)
+    called_numbers = random.sample(range(1, 91), 90)
 
   
     print("\n=== Player Tickets ===")
@@ -44,23 +39,19 @@ def start_game():
         print(f"{name}: {ticket}")
 
    
-    print(f"\n=== Called Numbers ({len(called_numbers)} numbers) ===")
-    print(called_numbers)
+    drawn = set()
+    for number in called_numbers:
+        drawn.add(number)
+        winners = [name for name, ticket in zip(player_names, tickets)
+                   if drawn.issuperset(ticket)]
+        if winners:
+            print("Numbers called:", called_numbers[:len(drawn)])
+            print("Full house:", ", ".join(winners))
+            return winners
 
+
+if __name__ == "__main__":
     while True:
-        winner_name = input("\nEnter the winner's name: ").strip()
-        if winner_name in player_names:
-            print(f"\n Congratulations {winner_name}! You are the winner! ")
-            break
-        else:
-            print("Name not found in player list. Please enter a valid player name.")
-
-    play_again = input("\nWould you like to play again? (yes/no): ").strip().lower()
-    if play_again in ('yes', 'y'):
-        print("\nRestarting the game...\n")
         start_game()
-    else:
-        print(f"\nThank you for playing Tambola, {host_name}! Goodbye ")
-
-
-start_game()
+        if input("Play again? (yes/no): ").strip().lower() not in ("yes", "y"):
+            break
